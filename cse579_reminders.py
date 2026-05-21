@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 CSE 579 – Daily Quiz Deadline Reminder
-Sends a daily SMS via Twilio summarizing upcoming quiz deadlines.
+Sends a daily WhatsApp message via Twilio summarizing upcoming quiz deadlines.
 Credentials are read from environment variables (set as GitHub Secrets).
 """
 
@@ -11,28 +11,28 @@ from datetime import date
 from twilio.rest import Client
 from twilio.base.exceptions import TwilioRestException
 
-# ── Twilio config ─────────────────────────────────────────────────────────────
+# ── Twilio config ───────────────────────────────────────────────────────────
 ACCOUNT_SID = os.environ["TWILIO_ACCOUNT_SID"]
 AUTH_TOKEN  = os.environ["TWILIO_AUTH_TOKEN"]
-FROM_NUMBER = "+18782424140"
-TO_NUMBER   = "+5016730769"
+FROM_NUMBER = "whatsapp:+14155238886"
+TO_NUMBER   = "whatsapp:+5016730769"
 
-# ── Quiz schedule ─────────────────────────────────────────────────────────────
+# ── Quiz schedule ───────────────────────────────────────────────────────────
 # (label, module_name, recommended_date, hard_deadline)
 QUIZZES = [
-    ("Quiz 1", "Intro to KRR",             date(2026, 5, 29), date(2026, 6, 21)),
-    ("Quiz 2", "First-Order Logic",         date(2026, 6,  7), date(2026, 6, 21)),
-    ("Quiz 3", "Theory of ASP",             date(2026, 6, 14), date(2026, 6, 21)),
-    ("Quiz 4", "Practice of ASP",           date(2026, 6, 20), date(2026, 6, 21)),
-    ("Quiz 5", "Reasoning about Actions",   date(2026, 6, 28), date(2026, 7,  9)),
-    ("Quiz 6", "KRR with Uncertainty",      date(2026, 7,  5), date(2026, 7,  9)),
-    ("Quiz 7", "Ontology Language",         date(2026, 7,  7), date(2026, 7,  9)),
+    ("Quiz 1", "Intro to KRR",               date(2026, 5, 29), date(2026, 6, 21)),
+    ("Quiz 2", "First-Order Logic",           date(2026, 6,  7), date(2026, 6, 21)),
+    ("Quiz 3", "Theory of ASP",               date(2026, 6, 14), date(2026, 6, 21)),
+    ("Quiz 4", "Practice of ASP",             date(2026, 6, 20), date(2026, 6, 21)),
+    ("Quiz 5", "Reasoning about Actions",     date(2026, 6, 28), date(2026, 7,  9)),
+    ("Quiz 6", "KRR with Uncertainty",        date(2026, 7,  5), date(2026, 7,  9)),
+    ("Quiz 7", "Ontology Language",           date(2026, 7,  7), date(2026, 7,  9)),
 ]
 
 
 def deadline_tag(days_left: int) -> str:
     if days_left < 0:
-        return f"OVERDUE by {-days_left}d ⚠️"
+        return f"OVERDUE by {-days_left}d ⚠️" 
     if days_left == 0:
         return "DUE TODAY 🚨"
     if days_left == 1:
@@ -46,7 +46,7 @@ def build_message(today: date) -> str:
     if not pending:
         return "🎉 CSE 579: All quizzes are past their deadlines. Course complete!"
 
-    lines = [f"📚 CSE 579 Daily Reminder — {today.strftime('%b %d, %Y')}", ""]
+    lines = [f"📚 CSE 579 Daily Reminder – {today.strftime('%b %d, %Y')}", ""]
 
     # Find the next hard deadline
     next_dl = min(dl for _, _, _, dl in pending)
@@ -77,9 +77,9 @@ def main():
     today = date.today()
     body  = build_message(today)
 
-    print("── Message preview ──────────────────────────")
+    print("── Message preview ────────────────────────────────────────────")
     print(body)
-    print("─────────────────────────────────────────────")
+    print("───────────────────────────────────────────────────────────────")
     print(f"Sending from {FROM_NUMBER} to {TO_NUMBER} ...")
 
     try:
@@ -89,7 +89,7 @@ def main():
             from_=FROM_NUMBER,
             to=TO_NUMBER,
         )
-        print(f"✅ SMS sent! SID: {sms.sid}  Status: {sms.status}")
+        print(f"✅ WhatsApp message sent! SID: {sms.sid}  Status: {sms.status}")
     except TwilioRestException as e:
         print(f"❌ Twilio error: {e}", file=sys.stderr)
         sys.exit(1)
