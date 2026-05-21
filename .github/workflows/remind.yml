@@ -1,0 +1,28 @@
+name: CSE 579 Daily Reminder
+
+on:
+  schedule:
+    - cron: "0 14 * * *"   # 8:00 AM Belize time (UTC-6) = 14:00 UTC
+  workflow_dispatch:        # allows manual trigger from GitHub Actions UI
+
+jobs:
+  send-reminder:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Twilio
+        run: pip install twilio
+
+      - name: Send SMS reminder
+        env:
+          TWILIO_ACCOUNT_SID: ${{ secrets.TWILIO_ACCOUNT_SID }}
+          TWILIO_AUTH_TOKEN:  ${{ secrets.TWILIO_AUTH_TOKEN }}
+        run: python cse579_reminders.py
