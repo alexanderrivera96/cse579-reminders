@@ -9,6 +9,7 @@ import os
 import sys
 from datetime import date
 from twilio.rest import Client
+from twilio.base.exceptions import TwilioRestException
 
 # ── Twilio config ─────────────────────────────────────────────────────────────
 ACCOUNT_SID = os.environ["TWILIO_ACCOUNT_SID"]
@@ -79,14 +80,19 @@ def main():
     print("── Message preview ──────────────────────────")
     print(body)
     print("─────────────────────────────────────────────")
+    print(f"Sending from {FROM_NUMBER} to {TO_NUMBER} ...")
 
-    client = Client(ACCOUNT_SID, AUTH_TOKEN)
-    sms = client.messages.create(
-        body=body,
-        from_=FROM_NUMBER,
-        to=TO_NUMBER,
-    )
-    print(f"✅ SMS sent! SID: {sms.sid}")
+    try:
+        client = Client(ACCOUNT_SID, AUTH_TOKEN)
+        sms = client.messages.create(
+            body=body,
+            from_=FROM_NUMBER,
+            to=TO_NUMBER,
+        )
+        print(f"✅ SMS sent! SID: {sms.sid}  Status: {sms.status}")
+    except TwilioRestException as e:
+        print(f"❌ Twilio error: {e}", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":
